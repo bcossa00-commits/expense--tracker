@@ -33,7 +33,7 @@ def add_transaction(transactions):
     description = input("Description: ").strip()
 
     transaction = {
-        "id": len(transactions) + 1,
+         "id": next_id(transactions),
         "type": t_type,
         "amount": amount,
         "category": category,
@@ -52,3 +52,56 @@ def view_transactions(transactions, currency):
         sign = "+" if t["type"] == "income" else "-"
         print(f"{t['id']:>3}  {t['date']}  {sign}{currency} {t['amount']:>10}  "
               f"{t['category']:<12} {t['description']}")
+
+def next_id(transactions):
+    if not transactions:
+        return 1
+    return max(t["id"] for t in transactions) + 1
+
+
+def find_transaction(transactions):
+    text = input("Transaction ID: ").strip()
+    try:
+        wanted = int(text)
+    except ValueError:
+        print("Please enter a number.")
+        return None
+    for t in transactions:
+        if t["id"] == wanted:
+            return t
+    print(f"No transaction with ID {wanted}.")
+    return None
+
+
+def edit_transaction(transactions, currency):
+    view_transactions(transactions, currency)
+    t = find_transaction(transactions)
+    if t is None:
+        return
+    print("Press Enter to keep the current value.")
+    new_amount = input(f"Amount [{t['amount']}]: ").strip()
+    if new_amount:
+        try:
+            amount = Decimal(new_amount)
+            if amount > 0:
+                t["amount"] = amount.quantize(Decimal("0.01"))
+            else:
+                print("Amount must be greater than zero. Kept the old amount.")
+        except InvalidOperation:
+            print("Not a number. Kept the old amount.")
+    t["category"] = input(f"Category [{t['category']}]: ").strip() or t["category"]
+    t["description"] = input(f"Description [{t['description']}]: ").strip() or t["description"]
+    print("Transaction updated.")
+
+
+def delete_transaction(transactions, currency):
+    view_transactions(transactions, currency)
+    t = find_transaction(transactions)
+    if t is None:
+        return
+    confirm = input(f"Delete {t['description']} ({t['amount']})? (y/n): ").strip().lower()
+    if confirm == "y":
+        transactions.remove(t)
+        print("Transaction deleted.")
+    else:
+        print("Cancelled.")

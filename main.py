@@ -1,4 +1,4 @@
-from transactions import add_transaction, view_transactions
+from transactions import add_transaction, view_transactions, edit_transaction, delete_transaction
 
 
 def choose_currency():
@@ -34,9 +34,9 @@ def main():
         elif choice == "2":
             view_transactions(transactions, currency)
         elif choice == "3":
-            print("Edit transaction: coming in Stage 2 Part 2.")
+            edit_transaction(transactions, currency)
         elif choice == "4":
-            print("Delete transaction: coming in Stage 2 Part 2.")
+            delete_transaction(transactions, currency)
         elif choice == "5":
             print("Goodbye!")
             break
