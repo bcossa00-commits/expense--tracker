@@ -1,3 +1,16 @@
+from transactions import add_transaction, view_transactions
+
+
+def choose_currency():
+    while True:
+        answer = input("Currency (1 = BWP, 2 = MZN): ").strip()
+        if answer == "1":
+            return "BWP"
+        if answer == "2":
+            return "MZN"
+        print("Please type 1 or 2.")
+
+
 def show_menu():
     print()
     print("=== Expense Tracker ===")
@@ -9,18 +22,21 @@ def show_menu():
 
 
 def main():
+    currency = choose_currency()
+    transactions = []
+
     while True:
         show_menu()
         choice = input("Choose an option (1-5): ").strip()
 
         if choice == "1":
-            print("Add transaction: coming in Stage 2.")
+            add_transaction(transactions)
         elif choice == "2":
-            print("View transactions: coming in Stage 2.")
+            view_transactions(transactions, currency)
         elif choice == "3":
-            print("Edit transaction: coming in Stage 2.")
+            print("Edit transaction: coming in Stage 2 Part 2.")
         elif choice == "4":
-            print("Delete transaction: coming in Stage 2.")
+            print("Delete transaction: coming in Stage 2 Part 2.")
         elif choice == "5":
             print("Goodbye!")
             break
