@@ -1,3 +1,4 @@
+import database
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
@@ -26,31 +27,25 @@ def ask_type():
         print("Please type i or e.")
 
 
-def add_transaction(transactions):
+def add_transaction(currency):
     t_type = ask_type()
     amount = ask_amount()
     category = input("Category: ").strip() or "Other"
     description = input("Description: ").strip()
-
-    transaction = {
-         "id": next_id(transactions),
-        "type": t_type,
-        "amount": amount,
-        "category": category,
-        "description": description,
-        "date": date.today().isoformat(),
-    }
-    transactions.append(transaction)
+    database.add_transaction(date.today().isoformat(), t_type, description,
+                             category, amount, currency)
     print("Transaction added.")
 
 
-def view_transactions(transactions, currency):
+def view_transactions(currency):
+    transactions = database.get_all_transactions()
     if not transactions:
         print("No transactions yet.")
         return
     for t in transactions:
         sign = "+" if t["type"] == "income" else "-"
-        print(f"{t['id']:>3}  {t['date']}  {sign}{currency} {t['amount']:>10}  "
+        amount = Decimal(t["amount"])
+        print(f"{t['id']:>3}  {t['date']}  {sign}{t['currency']} {amount:>10}  "
               f"{t['category']:<12} {t['description']}")
 
 def next_id(transactions):

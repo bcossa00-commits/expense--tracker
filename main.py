@@ -24,20 +24,20 @@ def show_menu():
 def main():
     init_db()  # creates expenses.db and the table if they don't exist
     currency = choose_currency()
-    transactions = []
+    
 
     while True:
         show_menu()
         choice = input("Choose an option (1-5): ").strip()
 
         if choice == "1":
-            add_transaction(transactions)
+            add_transaction(currency)
         elif choice == "2":
-            view_transactions(transactions, currency)
+            view_transactions(currency)
         elif choice == "3":
-            edit_transaction(transactions, currency)
+            print("Coming in Part 2.")
         elif choice == "4":
-            delete_transaction(transactions, currency)
+            print("Coming in Part 2.")
         elif choice == "5":
             print("Goodbye!")
             break

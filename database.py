@@ -13,19 +13,19 @@ def init_db():
             CREATE TABLE IF NOT EXISTS transactions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 date TEXT NOT NULL,
+                type TEXT NOT NULL,
                 description TEXT NOT NULL,
                 category TEXT NOT NULL,
                 amount TEXT NOT NULL,
                 currency TEXT NOT NULL
             )
         """)
-
-def add_transaction(date, description, category, amount, currency):
+def add_transaction(date, t_type, description, category, amount, currency):
     with get_connection() as conn:
         conn.execute(
-            "INSERT INTO transactions (date, description, category, amount, currency) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (date, description, category, str(amount), currency),
+            "INSERT INTO transactions (date, type, description, category, amount, currency) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (date, t_type, description, category, str(amount), currency),
         )
 
 def get_all_transactions():
