@@ -19,3 +19,16 @@ def init_db():
                 currency TEXT NOT NULL
             )
         """)
+
+def add_transaction(date, description, category, amount, currency):
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT INTO transactions (date, description, category, amount, currency) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (date, description, category, str(amount), currency),
+        )
+
+def get_all_transactions():
+    with get_connection() as conn:
+        rows = conn.execute("SELECT * FROM transactions ORDER BY date").fetchall()
+    return rows
