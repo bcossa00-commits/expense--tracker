@@ -20,6 +20,7 @@ def init_db():
                 currency TEXT NOT NULL
             )
         """)
+
 def add_transaction(date, t_type, description, category, amount, currency):
     with get_connection() as conn:
         conn.execute(
@@ -32,3 +33,22 @@ def get_all_transactions():
     with get_connection() as conn:
         rows = conn.execute("SELECT * FROM transactions ORDER BY date").fetchall()
     return rows
+
+def get_transaction(t_id):
+    with get_connection() as conn:
+        return conn.execute(
+            "SELECT * FROM transactions WHERE id = ?", (t_id,)
+        ).fetchone()
+
+
+def update_transaction(t_id, amount, category, description):
+    with get_connection() as conn:
+        conn.execute(
+            "UPDATE transactions SET amount = ?, category = ?, description = ? WHERE id = ?",
+            (str(amount), category, description, t_id),
+        )
+
+
+def delete_transaction(t_id):
+    with get_connection() as conn:
+        conn.execute("DELETE FROM transactions WHERE id = ?", (t_id,))

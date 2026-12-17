@@ -35,9 +35,9 @@ def main():
         elif choice == "2":
             view_transactions(currency)
         elif choice == "3":
-            print("Coming in Part 2.")
+            edit_transaction(currency)
         elif choice == "4":
-            print("Coming in Part 2.")
+            delete_transaction(currency)
         elif choice == "5":
             print("Goodbye!")
             break

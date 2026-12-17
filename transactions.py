@@ -54,49 +54,61 @@ def next_id(transactions):
     return max(t["id"] for t in transactions) + 1
 
 
-def find_transaction(transactions):
+def find_transaction():
     text = input("Transaction ID: ").strip()
     try:
         wanted = int(text)
     except ValueError:
         print("Please enter a number.")
         return None
-    for t in transactions:
-        if t["id"] == wanted:
-            return t
-    print(f"No transaction with ID {wanted}.")
-    return None
+    t = database.get_transaction(wanted)
+    if t is None:
+        print(f"No transaction with ID {wanted}.")
+    return t
 
-
-def edit_transaction(transactions, currency):
-    view_transactions(transactions, currency)
-    t = find_transaction(transactions)
+def edit_transaction(currency):
+    view_transactions(currency)
+    t = find_transaction()
     if t is None:
         return
     print("Press Enter to keep the current value.")
-    new_amount = input(f"Amount [{t['amount']}]: ").strip()
+    amount = Decimal(t["amount"])
+    new_amount = input(f"Amount [{amount}]: ").strip()
     if new_amount:
         try:
-            amount = Decimal(new_amount)
-            if amount > 0:
-                t["amount"] = amount.quantize(Decimal("0.01"))
+            value = Decimal(new_amount)
+            if value > 0:
+                amount = value.quantize(Decimal("0.01"))
             else:
                 print("Amount must be greater than zero. Kept the old amount.")
         except InvalidOperation:
             print("Not a number. Kept the old amount.")
-    t["category"] = input(f"Category [{t['category']}]: ").strip() or t["category"]
-    t["description"] = input(f"Description [{t['description']}]: ").strip() or t["description"]
+    category = input(f"Category [{t['category']}]: ").strip() or t["category"]
+    description = input(f"Description [{t['description']}]: ").strip() or t["description"]
+    database.update_transaction(t["id"], amount, category, description)
     print("Transaction updated.")
 
 
-def delete_transaction(transactions, currency):
-    view_transactions(transactions, currency)
-    t = find_transaction(transactions)
+def find_transaction():
+    text = input("Transaction ID: ").strip()
+    try:
+        wanted = int(text)
+    except ValueError:
+        print("Please enter a number.")
+        return None
+    t = database.get_transaction(wanted)
+    if t is None:
+        print(f"No transaction with ID {wanted}.")
+    return t
+
+def delete_transaction(currency):
+    view_transactions(currency)
+    t = find_transaction()
     if t is None:
         return
     confirm = input(f"Delete {t['description']} ({t['amount']})? (y/n): ").strip().lower()
     if confirm == "y":
-        transactions.remove(t)
+        database.delete_transaction(t["id"])
         print("Transaction deleted.")
     else:
         print("Cancelled.")
