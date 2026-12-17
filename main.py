@@ -1,5 +1,5 @@
 from transactions import add_transaction, view_transactions, edit_transaction, delete_transaction
-
+from database import init_db
 
 def choose_currency():
     while True:
@@ -22,6 +22,7 @@ def show_menu():
 
 
 def main():
+    init_db()  # creates expenses.db and the table if they don't exist
     currency = choose_currency()
     transactions = []
 
@@ -42,7 +43,6 @@ def main():
             break
         else:
             print(f"'{choice}' is not an option. Please type a number from 1 to 5.")
-
 
 if __name__ == "__main__":
     main()
