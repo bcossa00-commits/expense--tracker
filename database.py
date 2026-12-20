@@ -97,3 +97,23 @@ def get_expenses(month, category, currency):
             "AND date LIKE ? AND category = ? AND currency = ?",
             (month + "%", category, currency),
         ).fetchall()
+
+
+# ---------- Reports ----------
+
+def get_month_transactions(month, currency):
+    """All transactions in one month (month is 'YYYY-MM')."""
+    with get_connection() as conn:
+        return conn.execute(
+            "SELECT * FROM transactions WHERE date LIKE ? AND currency = ? ORDER BY date",
+            (month + "%", currency),
+        ).fetchall()
+
+
+def get_currency_transactions(currency):
+    """Every transaction in one currency, oldest first."""
+    with get_connection() as conn:
+        return conn.execute(
+            "SELECT * FROM transactions WHERE currency = ? ORDER BY date",
+            (currency,),
+        ).fetchall()
