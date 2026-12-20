@@ -1,12 +1,23 @@
 import sqlite3
+from contextlib import contextmanager
 
 DB_FILE = "expenses.db"
 
 
+@contextmanager
 def get_connection():
+    """Open the database, commit when the block ends, and always close it.
+
+    Note: sqlite3's own "with conn:" only commits or rolls back; it does NOT
+    close the connection. Leaving connections open locks the file on Windows.
+    """
     conn = sqlite3.connect(DB_FILE)
     conn.row_factory = sqlite3.Row  # rows behave like dicts
-    return conn
+    try:
+        with conn:  # commit on success, roll back on error
+            yield conn
+    finally:
+        conn.close()
 
 
 def init_db():
