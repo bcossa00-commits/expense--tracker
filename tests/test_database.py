@@ -44,6 +44,13 @@ class TransactionTableTests(TempDatabaseTest):
         rows = database.get_month_transactions("2026-12", "BWP")
         self.assertEqual([r["description"] for r in rows], ["b"])
 
+    def test_currencies_are_separate(self):
+        database.add_transaction("2026-12-20", "expense", "BWP lunch", "Food", Decimal("50.00"), "BWP")
+        database.add_transaction("2026-12-20", "expense", "MZN lunch", "Food", Decimal("500.00"), "MZN")
+        self.assertEqual(len(database.get_all_transactions("BWP")), 1)
+        mzn_id = database.get_all_transactions("MZN")[0]["id"]
+        self.assertIsNone(database.get_transaction(mzn_id, "BWP"))
+
 
 class BudgetTableTests(TempDatabaseTest):
 
