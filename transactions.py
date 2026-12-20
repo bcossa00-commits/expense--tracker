@@ -48,11 +48,6 @@ def view_transactions(currency):
         print(f"{t['id']:>3}  {t['date']}  {sign}{t['currency']} {amount:>10}  "
               f"{t['category']:<12} {t['description']}")
 
-def next_id(transactions):
-    if not transactions:
-        return 1
-    return max(t["id"] for t in transactions) + 1
-
 
 def find_transaction():
     text = input("Transaction ID: ").strip()
@@ -89,17 +84,6 @@ def edit_transaction(currency):
     print("Transaction updated.")
 
 
-def find_transaction():
-    text = input("Transaction ID: ").strip()
-    try:
-        wanted = int(text)
-    except ValueError:
-        print("Please enter a number.")
-        return None
-    t = database.get_transaction(wanted)
-    if t is None:
-        print(f"No transaction with ID {wanted}.")
-    return t
 
 def delete_transaction(currency):
     view_transactions(currency)
