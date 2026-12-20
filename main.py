@@ -1,5 +1,6 @@
 from transactions import add_transaction, view_transactions, edit_transaction, delete_transaction
 from database import init_db
+from budgets import set_budget, budget_status
 
 def choose_currency():
     while True:
@@ -18,7 +19,9 @@ def show_menu():
     print("2. View transactions")
     print("3. Edit transaction")
     print("4. Delete transaction")
-    print("5. Exit")
+    print("5. Set budget")
+    print("6. View budget status")
+    print("7. Exit")
 
 
 def main():
@@ -28,7 +31,7 @@ def main():
 
     while True:
         show_menu()
-        choice = input("Choose an option (1-5): ").strip()
+        choice = input("Choose an option (1-7): ").strip()
 
         if choice == "1":
             add_transaction(currency)
@@ -39,10 +42,14 @@ def main():
         elif choice == "4":
             delete_transaction(currency)
         elif choice == "5":
+            set_budget(currency)
+        elif choice == "6":
+            budget_status(currency)
+        elif choice == "7":
             print("Goodbye!")
             break
         else:
-            print(f"'{choice}' is not an option. Please type a number from 1 to 5.")
+            print(f"'{choice}' is not an option. Please type a number from 1 to 7.")
 
 if __name__ == "__main__":
     main()
