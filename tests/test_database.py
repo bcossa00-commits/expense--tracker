@@ -9,7 +9,7 @@ class TransactionTableTests(TempDatabaseTest):
     def test_add_and_read_back(self):
         database.add_transaction("2026-12-01", "expense", "Bread", "Food",
                                  Decimal("12.50"), "BWP")
-        rows = database.get_all_transactions()
+        rows = database.get_all_transactions("BWP")
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["description"], "Bread")
         self.assertEqual(Decimal(rows[0]["amount"]), Decimal("12.50"))
@@ -18,14 +18,14 @@ class TransactionTableTests(TempDatabaseTest):
         # Stored as TEXT, so no float rounding errors creep in
         database.add_transaction("2026-12-01", "expense", "x", "Food",
                                  Decimal("0.10"), "BWP")
-        self.assertEqual(database.get_all_transactions()[0]["amount"], "0.10")
+        self.assertEqual(database.get_all_transactions("BWP")[0]["amount"], "0.10")
 
     def test_update(self):
         database.add_transaction("2026-12-01", "expense", "Bread", "Food",
                                  Decimal("12.50"), "BWP")
-        t_id = database.get_all_transactions()[0]["id"]
+        t_id = database.get_all_transactions("BWP")[0]["id"]
         database.update_transaction(t_id, Decimal("15.00"), "Groceries", "Bread loaf")
-        t = database.get_transaction(t_id)
+        t = database.get_transaction(t_id, "BWP")
         self.assertEqual(t["amount"], "15.00")
         self.assertEqual(t["category"], "Groceries")
         self.assertEqual(t["description"], "Bread loaf")
@@ -33,9 +33,9 @@ class TransactionTableTests(TempDatabaseTest):
     def test_delete(self):
         database.add_transaction("2026-12-01", "expense", "Bread", "Food",
                                  Decimal("12.50"), "BWP")
-        t_id = database.get_all_transactions()[0]["id"]
+        t_id = database.get_all_transactions("BWP")[0]["id"]
         database.delete_transaction(t_id)
-        self.assertIsNone(database.get_transaction(t_id))
+        self.assertIsNone(database.get_transaction(t_id, "BWP"))
 
     def test_month_filter_and_currency_filter(self):
         database.add_transaction("2026-11-30", "expense", "a", "Food", Decimal("1"), "BWP")

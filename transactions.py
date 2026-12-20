@@ -11,6 +11,9 @@ def ask_amount():
         except InvalidOperation:
             print("Please enter a number, like 85.50")
             continue
+        if not amount.is_finite():  # NEW: blocks NaN and Infinity
+            print("Please enter a real number, like 85.50")
+            continue
         if amount <= 0:
             print("Amount must be greater than zero.")
             continue
@@ -38,9 +41,9 @@ def add_transaction(currency):
 
 
 def view_transactions(currency):
-    transactions = database.get_all_transactions()
+    transactions = database.get_all_transactions(currency)  # NEW: pass currency
     if not transactions:
-        print("No transactions yet.")
+        print(f"No {currency} transactions yet.")
         return
     for t in transactions:
         sign = "+" if t["type"] == "income" else "-"
@@ -49,21 +52,22 @@ def view_transactions(currency):
               f"{t['category']:<12} {t['description']}")
 
 
-def find_transaction():
+def find_transaction(currency):  # NEW: takes currency
     text = input("Transaction ID: ").strip()
     try:
         wanted = int(text)
     except ValueError:
         print("Please enter a number.")
         return None
-    t = database.get_transaction(wanted)
+    t = database.get_transaction(wanted, currency)  # NEW
     if t is None:
-        print(f"No transaction with ID {wanted}.")
+        print(f"No {currency} transaction with ID {wanted}.")
     return t
+
 
 def edit_transaction(currency):
     view_transactions(currency)
-    t = find_transaction()
+    t = find_transaction(currency)  # NEW
     if t is None:
         return
     print("Press Enter to keep the current value.")
@@ -72,10 +76,10 @@ def edit_transaction(currency):
     if new_amount:
         try:
             value = Decimal(new_amount)
-            if value > 0:
+            if value.is_finite() and value > 0:  # NEW
                 amount = value.quantize(Decimal("0.01"))
             else:
-                print("Amount must be greater than zero. Kept the old amount.")
+                print("Amount must be a number greater than zero. Kept the old amount.")
         except InvalidOperation:
             print("Not a number. Kept the old amount.")
     category = input(f"Category [{t['category']}]: ").strip() or t["category"]
@@ -84,10 +88,9 @@ def edit_transaction(currency):
     print("Transaction updated.")
 
 
-
 def delete_transaction(currency):
     view_transactions(currency)
-    t = find_transaction()
+    t = find_transaction(currency)  # NEW
     if t is None:
         return
     confirm = input(f"Delete {t['description']} ({t['amount']})? (y/n): ").strip().lower()

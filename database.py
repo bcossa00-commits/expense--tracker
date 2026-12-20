@@ -65,10 +65,11 @@ def get_all_transactions(currency):
     return rows
 
 
-def get_transaction(t_id):
+def get_transaction(transaction_id, currency):
     with get_connection() as conn:
         return conn.execute(
-            "SELECT * FROM transactions WHERE id = ?", (t_id,)
+            "SELECT * FROM transactions WHERE id = ? AND currency = ?",
+            (transaction_id, currency),
         ).fetchone()
 
 
