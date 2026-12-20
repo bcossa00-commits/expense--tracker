@@ -56,9 +56,12 @@ def add_transaction(date, t_type, description, category, amount, currency):
         )
 
 
-def get_all_transactions():
+def get_all_transactions(currency):
     with get_connection() as conn:
-        rows = conn.execute("SELECT * FROM transactions ORDER BY date").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM transactions WHERE currency = ? ORDER BY date",
+            (currency,),
+        ).fetchall()
     return rows
 
 
